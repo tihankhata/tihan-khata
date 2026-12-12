@@ -1438,6 +1438,19 @@ botAnswer=function(t){
 
 /* ===== v5: ঠিকানা, বারকোড/QR অপশন, ফুল-স্ক্রিন স্ক্যান, নতুন বিল ===== */
 const SCAN_OPTS=[['both','বারকোড + QR দুটোই'],['barcode','শুধু বারকোড'],['qr','শুধু QR']];
+
+/* \u09ac\u09cd\u09af\u09ac\u09b8\u09be\u09af\u09bc\u09c0 (owner) \u09a8\u09bf\u099c\u09c7 \u09a8\u09a4\u09c1\u09a8 \u09ac\u09cd\u09af\u09ac\u09b8\u09be \u09af\u09cb\u0997 \u0995\u09b0\u09a4\u09c7 \u09aa\u09be\u09b0\u09ac\u09c7 */
+const _pbiz9=P.biz;
+P.biz=()=>{const h=_pbiz9();return me&&me.owner?'<button onclick="obNew()">\u2795 \u09a8\u09a4\u09c1\u09a8 \u09ac\u09cd\u09af\u09ac\u09b8\u09be</button><br><br>'+h:h};
+function obNew(){
+  modal('\u09a8\u09a4\u09c1\u09a8 \u09ac\u09cd\u09af\u09ac\u09b8\u09be',[{k:'name',l:'\ud83c\udfea \u09ac\u09cd\u09af\u09ac\u09b8\u09be\u09b0 \u09a8\u09be\u09ae',v:''},{k:'address',l:'\ud83d\udccd \u09a6\u09cb\u0995\u09be\u09a8\u09c7\u09b0 \u09a0\u09bf\u0995\u09be\u09a8\u09be',v:''},{k:'help',l:HI+' \u09b9\u09c7\u09b2\u09cd\u09aa\u09b2\u09be\u0987\u09a8 / \u09af\u09cb\u0997\u09be\u09af\u09cb\u0997 \u09a8\u09ae\u09cd\u09ac\u09b0',v:'',t:'tel'},{k:'scan',l:'\ud83d\udcf7 \u09aa\u09a3\u09cd\u09af \u09b8\u09cd\u0995\u09cd\u09af\u09be\u09a8\u09c7\u09b0 \u09a7\u09b0\u09a8',o:SCAN_OPTS,v:'both'}],async r=>{
+    if(!(r.name||'').trim()){toast('\u09ac\u09cd\u09af\u09ac\u09b8\u09be\u09b0 \u09a8\u09be\u09ae \u09a6\u09bf\u09a8');return false}
+    if(!navigator.onLine){toast('\u0987\u09a8\u09cd\u099f\u09be\u09b0\u09a8\u09c7\u099f \u09b2\u09be\u0997\u09ac\u09c7');return false}
+    const{error}=await sb.rpc('owner_create_business',{p_name:r.name.trim(),p_help:r.help||null,p_address:r.address||null,p_scan:r.scan||'both'});
+    if(error){alert(error.message);return false}
+    toast('\u09b8\u0982\u09b0\u0995\u09cd\u09b7\u09bf\u09a4 \u09b9\u09af\u09bc\u09c7\u099b\u09c7');try{await pull()}catch(e){}render();
+  });
+}
 function bizForm(id){
   const b=db.biz.find(x=>x.id==id)||{},adm=me.role=='admin';
   modal(id?'ব্যবসা সম্পাদনা':'নতুন ব্যবসা',[...(adm?[]:[{k:'name',l:'🏪 ব্যবসার নাম',v:b.name}]),
