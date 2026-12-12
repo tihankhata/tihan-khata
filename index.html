@@ -464,7 +464,7 @@ async function adLoad(){
   try{
     const{data,error}=await sb.from('ads').select('*').order('created_at',{ascending:true});
     if(error)return;
-    AX.list=data||[];adSet();
+    AX.list=data||[];adSet();try{LS.s('tihan_ads',AX.list)}catch(e){}
     if(page=='ads'&&idle())render();
   }catch(e){}
 }
@@ -1528,12 +1528,13 @@ const LS={g:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.pa
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* --- অফলাইন: ক্যাশ থেকে সাথে সাথে খোলা, নেট এলে ব্যাকগ্রাউন্ডে সিঙ্ক --- */
 const _zz_x36=x3Load;x3Load=async function(){await _zz_x36();if(X3.prod.length)LS.s('tihan_x3',{p:X3.prod,f:X3.faq,c:X3.ct})};
+function adRest(){const c=LS.g('tihan_ads',null);if(c&&c.length&&!AX.list.length){AX.list=c;adSet()}}
 function x3Rest(){const c=LS.g('tihan_x3',null);if(c&&!X3.prod.length){X3.prod=c.p||[];X3.faq=c.f||[];X3.ct=c.c||[]}}
 const _zz_enter6=enter;
 enter=async function(id){UID=id;loadCache(id);x3Rest();const u=db&&db.users.find(x=>x.id==id);LS.s('tihan_last',id);
- if(u){me=u;page=null;cb='all';tb=null;q='';SEEN=null;initSeen();schedAd();render();try{ensureCh()}catch(e){}if(navigator.onLine){syncNow(false);x3Load()}return}
+ if(u){me=u;page=null;cb='all';tb=null;q='';SEEN=null;initSeen();try{adRest()}catch(e){}schedAd();render();try{ensureCh()}catch(e){}if(navigator.onLine){syncNow(false);x3Load();adLoad()}return}
  await _zz_enter6(id)};
-const _zz_lo6=logout;logout=async function(){await _zz_lo6();if(!me){try{localStorage.removeItem('tihan_last');localStorage.removeItem('tihan_x3')}catch(e){}X3.prod=[];X3.faq=[];X3.ct=[]}};
+const _zz_lo6=logout;logout=async function(){await _zz_lo6();if(!me){try{localStorage.removeItem('tihan_last');localStorage.removeItem('tihan_x3');localStorage.removeItem('tihan_ads')}catch(e){}X3.prod=[];X3.faq=[];X3.ct=[]}};
 const T0=Date.now(),IV6=setInterval(()=>{const l=LS.g('tihan_last',null);if(me){clearInterval(IV6);return}if(!UID&&l&&$('#lp')&&!$('#lp').value&&(!navigator.onLine||Date.now()-T0>6000)){clearInterval(IV6);enter(l)}},2000);
 
 /* --- সাদা কাগজে সিস্টেম প্রিন্ট (কালো ব্যাকগ্রাউন্ড ঠিক) --- */
